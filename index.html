@@ -329,20 +329,6 @@
             ></div>
           </div>
           <div class="panel">
-            <svg
-              id="painting"
-              viewBox="0 0 900 600"
-              role="img"
-              aria-label="Inspiración visual generada a partir de las once decisiones"
-              style="width: 100%; border-radius: 10px"
-            ></svg>
-          </div>
-          <p class="muted" style="font-size: 12px">
-            Inspiración visual conceptual creada a partir de las decisiones del
-            grupo. No es una plantilla rígida: podéis interpretarla libremente
-            al pintar.
-          </p>
-          <div class="panel">
             <div class="eyebrow">Las 11 decisiones del grupo</div>
             <div id="answers"></div>
           </div>
@@ -835,7 +821,6 @@
             s += `<path d="M${x} ${y}q35 -12 70 3" stroke="${colors[k % 6][1]}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
           }
         }
-        $("painting").innerHTML = s + "</svg>";
         $("answers").innerHTML = Q.map(
           (q, n) =>
             `<div class="answer"><div class="eyebrow">${n + 1} · ${q[0]}</div><b>${q[2][a[n]][0]}</b></div>`,
