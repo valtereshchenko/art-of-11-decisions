@@ -97,6 +97,7 @@ const high=wrap('<rect width="600" height="360" fill="#24232a"/><path d="M0 235L
 const planned=wrap('<rect width="600" height="360" fill="#f0e9dd"/><rect x="45" y="35" width="510" height="290" fill="#fffaf2" stroke="#b6a18f" stroke-width="3"/><path d="M80 280L200 90L320 280Z" fill="#a6b093"/><path d="M260 280L400 120L520 280Z" fill="#d9a58e"/>');
 const spontaneous=wrap('<rect width="600" height="360" fill="#eee3d7"/><path d="M0 20Q150 100 80 190T30 360" stroke="#e15a53" stroke-width="70" fill="none"/><path d="M230 0Q150 100 280 160T250 360" stroke="#e8aa38" stroke-width="55" fill="none"/><path d="M390 0Q510 70 410 180T570 360" stroke="#6b8f79" stroke-width="65" fill="none"/>');
 const C1=['#C38FAD','#E9C6CE','#C7D7E7','#93BAD9','#9BB27B','#F2EBD8'],C2=['#8D3277','#950320','#E15505','#F94063','#FFA82C','#A39814'],W=['#C66B50','#E15505','#D7A148','#B9784C','#D99A91','#F2E6D5'],F=['#C7D7E7','#526F91','#B8A2C7','#9BA99B','#AEB7BE','#F0F3F4'];
+const palette=(colors)=>wrap('<rect width="600" height="360" fill="#f2e9dd"/>'+colors.map((c,k)=>`<rect x="${24+k*96}" y="45" width="78" height="270" rx="12" fill="${c}"/><circle cx="${63+k*96}" cy="180" r="18" fill="#ffffff" opacity=".22"/>`).join(''));
 const scenes=[[landscape,abstractArt],[botanical,geometry],[palette(C1),palette(C2)],[palette(W),palette(F)],[botanical,abstractArt],[minimal,many],[nature,architecture],[softTexture,impasto],[calm,lively],[low,high],[planned,spontaneous]];
 return scenes[n]?.[j] || abstractArt;
 }
