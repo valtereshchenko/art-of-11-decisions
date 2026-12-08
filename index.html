@@ -796,6 +796,7 @@
             ? "una composición asimétrica"
             : "una composición equilibrada") +
           ".";
+        let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="Inspiración visual basada en las decisiones del grupo">';
         if (land) {
           s += `<circle cx="${asym ? 690 : 450}" cy="95" r="48" fill="${colors[2][1]}"/><path d="${asym ? "M0 370L130 165L275 330L410 190L600 360L760 230L900 380" : "M0 330L150 180L300 330L450 180L600 330L750 180L900 330"}L900 600H0Z" fill="${colors[1][1]}"/><path d="M0 420Q180 360 360 420T720 410T900 420V600H0Z" fill="${colors[4][1]}"/>`;
         } else {
@@ -823,7 +824,7 @@
             s += `<path d="M${x} ${y}q35 -12 70 3" stroke="${colors[k % 6][1]}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
           }
         }
-        $("painting").innerHTML = s;
+        $("painting").innerHTML = s + "</svg>";
         $("answers").innerHTML = Q.map(
           (q, n) =>
             `<div class="answer"><div class="eyebrow">${n + 1} · ${q[0]}</div><b>${q[2][a[n]][0]}</b></div>`,
