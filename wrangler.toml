@@ -3,7 +3,6 @@ main = "worker/index.js"
 compatibility_date = "2026-12-08"
 
 [vars]
-TEXT_MODEL = "gpt-6.2-astra"
-IMAGE_MODEL = "gpt-image-2.6-flare"
-# Set this to the GitHub Pages origin, e.g. https://YOUR-USERNAME.github.io
-ALLOWED_ORIGINS = "https://YOUR-USERNAME.github.io"
+TEXT_MODEL = "gpt-6.2"
+IMAGE_MODEL = "gpt-image-2.5-flare"
+ALLOWED_ORIGINS = "https://valtereshchenko.github.io"
