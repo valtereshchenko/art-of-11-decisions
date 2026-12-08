@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f0e7">
+<title>El juego de las 11 decisiones</title>
+<style>
+:root{--paper:#f7f0e7;--card:#fffaf4;--choc:#593827;--muted:#82766c;--line:#e5d9cd;--accent:#a9513d}
+*{box-sizing:border-box}body{margin:0;background:#171411;color:#49372e;font-family:Arial,sans-serif}
+main{max-width:1180px;margin:26px auto;padding:0 16px}.shell{background:var(--paper);border-radius:28px;padding:clamp(20px,4vw,48px);min-height:70vh}
+.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:#9a745f}
+h1,h2,.serif{font-family:Georgia,serif;color:var(--choc);font-weight:400}
+h1{font-size:clamp(42px,7vw,76px);line-height:.98;margin:24px 0 16px}h2{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:14px 0}
+p{line-height:1.55}.muted{color:var(--muted)}button{font:inherit;cursor:pointer}.btn{border-radius:999px;padding:13px 20px;font-weight:700;border:1px solid #d9cbbd;background:var(--card);color:#49372e}.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.progress{height:5px;border-radius:8px;background:#e8ddd1;overflow:hidden;margin:16px 0 24px}.progress div{height:100%;background:var(--accent);width:0}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.choice{padding:0;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;color:inherit}.choice.selected{border:3px solid var(--accent);box-shadow:0 0 0 4px #a9513d20}.art{display:block;width:100%;aspect-ratio:1.55}.copy{padding:16px}.choice-title{font-size:18px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center}.letter{border:1px solid #d8c8b8;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none}.selected .letter{background:var(--accent);color:#fff}.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}.hidden{display:none!important}.panel{background:var(--card);border:1px solid #e8dace;border-radius:16px;padding:16px;margin:12px 0}.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.swatch{height:38px;border-radius:7px}.answer{border-bottom:1px solid #eee4db;padding:10px 0}.steps{display:grid;gap:12px}.step{display:flex;gap:12px}.num{width:28px;height:28px;border-radius:50%;background:#ead9ca;display:grid;place-items:center;flex:none}
+footer{text-align:center;color:#a89a8d;font-size:11px;padding:18px}
+@media(max-width:720px){main{margin:0;padding:0}.shell{border-radius:0;min-height:100vh;padding:22px 16px}.options{grid-template-columns:1fr}.swatches{grid-template-columns:repeat(3,1fr)}}
+@media print{body{background:white}main{margin:0;padding:0}.shell{border-radius:0;padding:10px}.no-print{display:none!important}#result{display:block!important}}
+</style>
+<script src="./config.js"></script>
+</head>
+<body>
+<main><div class="shell">
+<section id="home">
+<div class="eyebrow">Una experiencia creativa colectiva</div>
+<h1>El juego de<br><i>las 11 decisiones</i></h1>
+<p class="muted">Once personas. Once elecciones. Una única obra de arte.</p>
+<p>Cada participante elige una imagen. Entre todas decidiréis cómo será vuestra pintura conjunta. Al final, el juego creará una inspiración visual original basada en vuestras respuestas.</p>
+<div class="panel"><b>Cómo jugar</b><p class="muted">Pasad el mismo dispositivo de una participante a otra. Cada persona responde una pregunta. Las respuestas se guardan automáticamente en este navegador.</p></div>
+<button class="btn primary" id="start">Empezar el juego →</button>
+</section>
+<section id="game" class="hidden">
+<div class="row"><div><div class="eyebrow">Turno de participante</div><div id="participant" class="serif" style="font-size:26px">Participante 1</div></div><div id="counter">01 / 11</div></div>
+<div class="progress"><div id="bar"></div></div>
+<div class="eyebrow" id="category"></div><h2 id="question"></h2><p class="muted">Elige la imagen que más te inspira.</p>
+<div class="options" id="options"></div>
+<div class="nav"><button class="btn" id="prev">← Anterior</button><button class="btn primary" id="next" disabled>Siguiente →</button></div>
+<p style="text-align:center"><button class="btn" id="toReview">Ver todas las decisiones</button></p>
+</section>
+<section id="review" class="hidden">
+<div class="eyebrow">Revisión del grupo</div><h2>Once decisiones,<br><i>una visión.</i></h2><p class="muted">Revisad las respuestas y editad cualquier elección antes de crear la inspiración.</p>
+<div id="reviewList"></div><div class="nav"><button class="btn" id="backGame">← Volver</button><button class="btn primary" id="generate">Crear inspiración ✦</button></div>
+</section>
+<section id="result" class="hidden">
+<div class="eyebrow">La obra que imaginamos juntas</div><h2 id="artTitle"></h2><p class="muted" id="intro"></p>
+<div class="panel" id="aiPanel"><div class="eyebrow">Inspiración visual generada con GPT</div><p id="aiStatus" class="muted">Preparando la inspiración del grupo…</p><img id="aiArtwork" alt="Inspiración pictórica creada a partir de las once decisiones" style="display:none;width:100%;border-radius:12px;margin-top:12px"/><div id="aiConcept" class="muted" style="margin-top:12px;line-height:1.6"></div></div>
+<div class="panel"><svg id="painting" viewBox="0 0 900 600" role="img" aria-label="Inspiración visual generada a partir de las once decisiones" style="width:100%;border-radius:10px"></svg></div>
+<p class="muted" style="font-size:12px">Inspiración visual conceptual creada a partir de las decisiones del grupo. No es una plantilla rígida: podéis interpretarla libremente al pintar.</p>
+<div class="panel"><div class="eyebrow">Las 11 decisiones del grupo</div><div id="answers"></div></div>
+<div class="panel"><div class="eyebrow">Paleta de color</div><div class="swatches" id="palette"></div><p class="muted" id="paletteNote"></p></div>
+<div class="panel"><div class="eyebrow">Composición y formas</div><p id="composition"></p></div>
+<div class="panel"><div class="eyebrow">Textura y energía</div><p id="texture"></p></div>
+<div class="panel"><div class="eyebrow">Pasos para realizarla</div><div class="steps" id="steps"></div></div>
+<div class="panel"><div class="eyebrow">La esencia de la obra</div><p class="serif" style="font-size:25px;font-style:italic" id="essence"></p></div>
+<div class="nav no-print"><button class="btn" id="edit">Editar respuestas</button><button class="btn primary" onclick="window.print()">Imprimir resultado</button></div>
+<p class="no-print" style="text-align:center"><button class="btn" id="reset">Empezar un nuevo grupo</button></p>
+</section>
+</div><footer>THE ART OF 11 DECISIONS · UNA OBRA COLECTIVA</footer></main>
+<script>
+const Q=[
+['El mundo','¿Qué mundo vamos a crear?',[['Un paisaje','Un lugar natural imaginario, con cielo, montañas y horizonte.'],['Una composición abstracta','Un universo de bloques, círculos, líneas y campos de color sin representar un lugar concreto.']]],
+['Las formas','¿Qué tipo de formas predominarán?',[['Orgánicas y fluidas','Flores, hojas, tallos curvos, pétalos irregulares y siluetas naturales.'],['Geométricas y definidas','Triángulos, círculos, rectángulos y líneas estructuradas.']]],
+['El color','¿Qué intensidad de color queremos?',[['Suave y delicada','Tonos pastel, empolvados y luminosos.'],['Intensa y expresiva','Colores saturados, vibrantes y llenos de presencia.']]],
+['La temperatura','¿Qué temperatura de color nos inspira?',[['Cálida','Terracota, naranja quemado, ocre, caramelo, rosa cálido y crema.'],['Fría','Azul empolvado, azul profundo, lavanda, verde salvia, gris frío y blanco.']]],
+['La composición','¿Cómo queremos organizar la composición?',[['Equilibrada y simétrica','Una distribución equilibrada, con elementos repartidos alrededor de un eje central.'],['Asimétrica y dinámica','Un grupo de formas concentrado en un lado, diagonales, alturas variadas y amplias zonas vacías en el lado opuesto.']]],
+['Los elementos','¿Cuántos elementos queremos incluir?',[['Minimal','Pocos elementos grandes, separados y protagonistas, con mucho espacio libre.'],['Detallada','Muchos elementos pequeños, capas, motivos repetidos y matices por toda la superficie.']]],
+['La inspiración','¿De dónde tomamos inspiración?',[['De la naturaleza','Flores, plantas, mar, montañas, hojas y paisajes.'],['De la arquitectura','Fachadas, ventanas, arcos, escaleras, edificios y estructuras.']]],
+['La textura','¿Qué textura queremos en la pintura?',[['Lisa y suave','Capas finas y transiciones delicadas, con una superficie uniforme y sin relieve visible.'],['Texturizada','Empastes gruesos, pinceladas elevadas, marcas de espátula y capas de pintura con relieve.']]],
+['La energía','¿Qué energía queremos que transmita?',[['Serena y relajada','Una atmósfera tranquila, espacios abiertos, formas pausadas y ritmo lento.'],['Dinámica y vibrante','Movimiento, diagonales, superposiciones, repeticiones y ritmo visual intenso.']]],
+['El contraste','¿Qué nivel de contraste preferimos?',[['Ligero y luminoso','Tonos cercanos, transiciones suaves y diferencias delicadas entre luces y sombras.'],['Marcado y profundo','Grandes diferencias entre zonas claras y oscuras, acentos fuertes y contornos definidos.']]],
+['La libertad','¿Cómo queremos abordar el lienzo?',[['Con un plan claro','Boceto previo, zonas definidas, composición acordada y orden de trabajo.'],['De forma libre y espontánea','Sin boceto rígido: gestos, manchas, decisiones intuitivas y capas que evolucionan durante el proceso.']]]
+];
+let answers=Array(11).fill(null),idx=0;
+try{let stored=JSON.parse(localStorage.getItem('art11-deploy-v1'));if(Array.isArray(stored)&&stored.length===11)answers=stored}catch(e){}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem('art11-deploy-v1',JSON.stringify(answers))}catch(e){}}
+function show(id){['home','game','review','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function svg(s){return `<svg class="art" viewBox="0 0 600 360" aria-hidden="true">${s}</svg>`}
+function visual(n,j){
+const bg='#eadfce',rose='#dba18d',green='#98a58a',blue='#8ca9b9',purple='#97839b',ochre='#d9a64d',red='#c97561';
+const scenes=[
+[svg(`<rect width="600" height="360" fill="${bg}"/><circle cx="480" cy="65" r="36" fill="${rose}"/><path d="M0 235L140 90L290 235Z" fill="${green}"/><path d="M220 235L390 120L560 235Z" fill="${rose}"/><path d="M0 260Q150 215 300 260T600 250V360H0Z" fill="#a5ad8d"/>`),svg(`<rect width="600" height="360" fill="#f3d0c6"/><path d="M0 0H280L180 130L320 230L180 360H0Z" fill="#ec8fa4"/><path d="M280 0H600V140L320 230L180 130Z" fill="#84377c"/><path d="M0 210L180 130L320 230L180 360H0Z" fill="#f2a52c"/><path d="M320 230L600 140V360H180Z" fill="#ed3c66"/><circle cx="110" cy="80" r="40" fill="#fff0d9"/>`)],
+[svg(`<rect width="600" height="360" fill="#d9b8bf"/><path d="M0 280Q160 240 300 280T600 270V360H0Z" fill="#aab692"/><g stroke="#74866b" stroke-width="5" fill="none"><path d="M65 360Q50 240 110 150M175 360Q145 260 210 180M300 360Q285 240 320 135M430 360Q405 250 470 160M540 360Q520 250 555 190"/></g><g fill="#f0dfc7" stroke="#a78b78" stroke-width="3"><path d="M110 150Q75 130 90 105Q112 90 125 120Q150 95 164 120Q175 145 140 160Q150 190 125 195Q100 190 110 150Z"/><path d="M210 180Q180 160 194 135Q216 120 230 150Q252 128 267 153Q275 178 242 190Q253 218 230 225Q205 220 210 180Z"/><path d="M320 135Q290 115 304 90Q326 75 340 105Q362 82 377 108Q385 133 352 145Q362 172 339 180Q315 175 320 135Z"/></g>`),svg(`<rect width="600" height="360" fill="#eee5d9"/><path d="M0 0H330L250 130L350 230L190 360H0Z" fill="#e99aa5"/><path d="M0 220L250 130L350 230L190 360H0Z" fill="#e9a32d"/><path d="M330 0H600V90L350 230L250 130Z" fill="#84377c"/><path d="M350 230L600 90V360H190Z" fill="#ed3c66"/><path d="M0 80L315 190" stroke="#fff1df" stroke-width="10"/>`)],
+[svg(`<rect width="600" height="360" fill="#e9dfc9"/><path d="M0 235L145 85L285 235Z" fill="${green}"/><path d="M245 235L405 110L565 235Z" fill="${rose}"/><circle cx="480" cy="65" r="35" fill="#d99c80"/><path d="M0 260Q150 220 300 260T600 255V360H0Z" fill="#a4ad8e"/>`),svg(`<rect width="600" height="360" fill="#d8c5c2"/><path d="M0 0H250L180 160L0 110Z" fill="${purple}"/><path d="M250 0H600V160L390 230L180 160Z" fill="${red}"/><path d="M0 110L180 160L130 360H0Z" fill="${ochre}"/><path d="M180 160L390 230L600 160V360H130Z" fill="${blue}"/><circle cx="470" cy="65" r="35" fill="#e7b6a1"/>`)],
+[svg(`<rect width="600" height="360" fill="#eee5d9"/><line x1="300" y1="24" x2="300" y2="336" stroke="#b9a493" stroke-width="2" stroke-dasharray="7 8"/><rect x="85" y="100" width="150" height="165" fill="#a5ad91"/><rect x="365" y="100" width="150" height="165" fill="#a5ad91"/><rect x="240" y="60" width="120" height="245" fill="#d7a58d"/><circle cx="300" cy="95" r="32" fill="#c47b68"/>`),svg(`<rect width="600" height="360" fill="#eee5d9"/><path d="M0 0H330L250 130L350 230L190 360H0Z" fill="#e99aa5"/><path d="M0 220L250 130L350 230L190 360H0Z" fill="#e9a32d"/><path d="M330 0H600V90L350 230L250 130Z" fill="#84377c"/><path d="M350 230L600 90V360H190Z" fill="#ed3c66"/><path d="M0 80L315 190" stroke="#fff1df" stroke-width="10"/>`)],
+[svg(`<rect width="600" height="360" fill="#eee7da"/><path d="M0 280Q150 240 300 280T600 270V360H0Z" fill="#aab692"/><g stroke="#71886d" stroke-width="7" fill="none"><path d="M90 360Q65 180 140 100M260 360Q220 180 300 90M430 360Q405 190 470 120"/></g><g fill="#e9b5b4"><circle cx="140" cy="100" r="40"/><circle cx="300" cy="90" r="48"/><circle cx="470" cy="120" r="38"/></g>`),svg(`<rect width="600" height="360" fill="#e7d6c9"/><path d="M0 0H220V360H0Z" fill="#b77b70"/><g fill="#f4e7d5"><rect x="35" y="45" width="55" height="80"/><rect x="125" y="45" width="55" height="80"/><rect x="35" y="165" width="55" height="80"/><rect x="125" y="165" width="55" height="80"/></g><path d="M280 360V130Q280 30 400 30Q520 30 520 130V360Z" fill="#8f9a9b"/><path d="M320 360V140Q320 75 400 75Q480 75 480 140V360Z" fill="#e7d6c9"/>`)],
+[svg(`<rect width="600" height="360" fill="#b7d2df"/><circle cx="485" cy="55" r="35" fill="#f4d28e"/><path d="M0 215L140 85L270 215Z" fill="#879b80"/><path d="M190 215L365 75L545 215Z" fill="#a5ad8b"/><path d="M0 235Q160 195 300 240T600 230V360H0Z" fill="#7fa5a0"/>`),svg(`<rect width="600" height="360" fill="#dfc5b6"/><rect x="45" y="55" width="155" height="260" fill="#a77970"/><g fill="#e8d9c6"><rect x="75" y="90" width="40" height="65"/><rect x="135" y="90" width="40" height="65"/><rect x="75" y="190" width="40" height="65"/><rect x="135" y="190" width="40" height="65"/></g><path d="M245 315V105Q245 25 330 25Q415 25 415 105V315Z" fill="#8f9a9b"/>`)],
+[svg(`<rect width="600" height="360" fill="#f2d5d9"/><path d="M0 250Q150 200 300 250T600 240V360H0Z" fill="#aeb99b"/><g fill="#d78f9e"><circle cx="150" cy="170" r="30"/><circle cx="300" cy="125" r="40"/><circle cx="455" cy="170" r="30"/></g><path d="M150 200V330M300 165V330M455 200V330" stroke="#7f9272" stroke-width="8"/>`),svg(`<rect width="600" height="360" fill="#292b35"/><path d="M0 270L100 20L205 270Z" fill="#ef4b64"/><path d="M130 360L270 0L370 360Z" fill="#f6a52e"/><path d="M300 360L430 35L530 360Z" fill="#24a6a0"/><path d="M450 360L540 0L600 360Z" fill="#8f327c"/>`)],
+[svg(`<rect width="600" height="360" fill="#e7dfd4"/><path d="M0 220Q150 170 300 220T600 215V360H0Z" fill="#d3c9b9"/><path d="M0 225L130 115L260 225Z" fill="#c7c5b0"/><path d="M240 225L390 125L520 225Z" fill="#d2bcb1"/>`),svg(`<rect width="600" height="360" fill="#24232a"/><path d="M0 235L130 65L260 235Z" fill="#f2d6a0"/><path d="M230 235L400 35L570 235Z" fill="#e84b55"/><circle cx="485" cy="80" r="45" fill="#f6b52e"/><path d="M0 260H600V360H0Z" fill="#101014"/>`)],
+[svg(`<rect width="600" height="360" fill="#f0e9dd"/><rect x="45" y="35" width="510" height="290" fill="#fffaf2" stroke="#b6a18f" stroke-width="3"/><path d="M80 280L200 90L320 280Z" fill="#a6b093"/><path d="M260 280L400 120L520 280Z" fill="#d9a58e"/>`),svg(`<rect width="600" height="360" fill="#eee3d7"/><path d="M0 20Q150 100 80 190T30 360" stroke="#e15a53" stroke-width="70" fill="none"/><path d="M230 0Q150 100 280 160T250 360" stroke="#e8aa38" stroke-width="55" fill="none"/><path d="M390 0Q510 70 410 180T570 360" stroke="#6b8f79" stroke-width="65" fill="none"/>`)]
+];
+return scenes[n][j]}
+function render(){const q=Q[idx],a=answers[idx];$('participant').textContent='Participante '+(idx+1);$('counter').textContent=String(idx+1).padStart(2,'0')+' / 11';$('bar').style.width=((idx+(a!==null?1:0))/11*100)+'%';$('category').textContent=q[0];$('question').textContent=q[1];$('options').innerHTML=q[2].map((o,j)=>`<button class="choice ${a===j?'selected':''}" data-choice="${j}">${visual(idx,j)}<div class="copy"><div class="choice-title"><span>${o[0]}</span><span class="letter">${a===j?'✓':j?'B':'A'}</span></div><p class="muted">${o[1]}</p></div></button>`).join('');document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{answers[idx]=+b.dataset.choice;save();render()});$('prev').disabled=idx===0;$('next').disabled=a===null;$('next').textContent=idx===10?'Revisar decisiones →':'Siguiente →'}
+function review(){ $('reviewList').innerHTML=Q.map((q,n)=>`<div class="answer row"><div><div class="eyebrow">${n+1} · ${q[0]}</div><b>${q[2][answers[n]][0]}</b></div><button class="btn" data-edit="${n}">Editar</button></div>`).join('');document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{idx=+b.dataset.edit;show('game');render()})}
+function makeResult(){let a=answers,[land,organic,vivid,warm,asym,detail,natural,thick,energetic,high,free]=a;
+let colors=warm?(vivid?[['Púrpura','#8D3277'],['Borgoña','#950320'],['Naranja','#E15505'],['Rosa vivo','#F94063'],['Amarillo','#FFA82C'],['Oliva','#A39814']]:[['Malva','#C38FAD'],['Rosa pastel','#E9C6CE'],['Azul nube','#C7D7E7'],['Azul cielo','#93BAD9'],['Salvia','#9BB27B'],['Crema','#F2EBD8']]):(vivid?[['Azul intenso','#355F9B'],['Turquesa','#138B91'],['Violeta','#74418D'],['Fucsia','#D63C83'],['Verde','#52834E'],['Carbón','#333333']]:[['Azul nube','#C7D7E7'],['Azul grisáceo','#93BAD9'],['Lavanda','#C6B9D2'],['Salvia pálido','#B5C2B3'],['Gris perla','#D0D6D8'],['Blanco hielo','#F0F3F4']]);
+$('artTitle').textContent=land?(asym?'Paisaje en movimiento':'Paisaje en equilibrio'):(asym?'Universo abstracto dinámico':'Composición abstracta equilibrada');
+$('intro').textContent='Una propuesta visual nacida de las once elecciones: '+(warm?'una atmósfera cálida':'una atmósfera fría')+', '+(vivid?'colores expresivos':'tonos delicados')+' y '+(asym?'una composición asimétrica':'una composición equilibrada')+'.';
+let s=`<rect width="900" height="600" fill="${warm?'#f1dfca':'#e3e9e9'}"/>`;
+if(land){s+=`<circle cx="${asym?690:450}" cy="95" r="48" fill="${colors[2][1]}"/><path d="${asym?'M0 370L130 165L275 330L410 190L600 360L760 230L900 380':'M0 330L150 180L300 330L450 180L600 330L750 180L900 330'}L900 600H0Z" fill="${colors[1][1]}"/><path d="M0 420Q180 360 360 420T720 410T900 420V600H0Z" fill="${colors[4][1]}"/>`;}
+else{s+=`<path d="M0 0H${asym?490:300}L${asym?360:300} 190L0 340Z" fill="${colors[1][1]}"/><path d="M${asym?490:300} 0H900V260L600 390Z" fill="${colors[2][1]}"/><path d="M0 340L360 190L900 260V600H0Z" fill="${colors[3][1]}"/>`;}
+if(organic){for(let k=0;k<(detail?13:6);k++){let x=asym?70+(k*49)%310:65+(k*61)%770,y=detail?190+(k*37)%300:260+(k%3)*55;s+=`<g transform="translate(${x} ${y})"><path d="M0 0Q-35 -35 -12 -48Q12 -58 12 -22Q45 -42 48 -15Q50 8 15 13Q28 42 0 48Q-24 40 0 0Z" fill="${colors[k%6][1]}"/><circle r="9" fill="${colors[(k+2)%6][1]}"/></g>`;}}
+else{for(let k=0;k<(detail?18:7);k++){let x=asym?25+(k*53)%390:35+(k*103)%820,y=detail?55+(k*71)%480:85+(k%4)*100;s+=`<rect x="${x}" y="${y}" width="${detail?55:100}" height="${detail?42:65}" fill="${colors[k%6][1]}" transform="rotate(${asym?(k%2?25:-18):0} ${x} ${y})"/>`;}}
+if(energetic)s+=`<path d="M0 490L900 120" stroke="${colors[0][1]}" stroke-width="13" opacity=".8"/>`;
+if(thick){for(let k=0;k<(detail?35:18);k++){let x=(k*137)%890,y=(k*83)%590;s+=`<path d="M${x} ${y}q35 -12 70 3" stroke="${colors[k%6][1]}" stroke-width="10" stroke-linecap="round" fill="none"/>`;}}
+$('painting').innerHTML=s;
+$('answers').innerHTML=Q.map((q,n)=>`<div class="answer"><div class="eyebrow">${n+1} · ${q[0]}</div><b>${q[2][a[n]][0]}</b></div>`).join('');
+$('palette').innerHTML=colors.map(c=>`<div><div class="swatch" style="background:${c[1]}"></div><small>${c[0]}<br>${c[1]}</small></div>`).join('');
+$('paletteNote').textContent=`Temperatura ${warm?'cálida':'fría'} · Intensidad ${vivid?'intensa':'suave'} · Contraste ${high?'marcado':'ligero'}.`;
+$('composition').textContent=(land?'Paisaje con cielo, montañas y horizonte.':'Composición abstracta de campos, líneas y formas.')+(organic?' Predominan formas vegetales naturales, flores irregulares, hojas y tallos curvos.':' Predominan formas geométricas: círculos, triángulos, rectángulos y líneas.')+(asym?' El peso visual se concentra en un lado, dejando una zona abierta al otro.':' Los elementos se distribuyen alrededor de un eje central.')+(detail?' Muchos elementos, capas y pequeños matices.':' Pocos elementos protagonistas con espacio para respirar.')+(natural?' Inspiración botánica y paisajística.':' Inspiración arquitectónica y estructural.');
+$('texture').textContent=(thick?'Empastes, pinceladas visibles y marcas de espátula.':'Capas finas y transiciones suaves.')+(energetic?' Ritmo activo, diagonales, movimiento y repeticiones.':' Energía serena, pausas visuales y formas tranquilas.')+(free?' Proceso espontáneo que evoluciona mientras se pinta.':' Boceto y plan de composición definidos.');
+let st=[['Preparar el fondo','Aplicar el color base y definir la atmósfera general.'],['Marcar la composición',asym?'Concentrar las formas principales en un lado y reservar una zona amplia de aire visual al otro.':'Distribuir los motivos alrededor de un eje central y comprobar el equilibrio.'],['Pintar las formas',organic?'Crear formas vegetales naturales, flores irregulares, hojas y tallos curvos.':'Construir formas con círculos, triángulos, rectángulos y líneas definidas.'],['Añadir elementos',detail?'Incorporar capas, motivos pequeños, repeticiones y variaciones.':'Añadir pocos elementos protagonistas y dejar que respiren.'],['Trabajar la materia',thick?'Añadir empastes y marcas de espátula claramente visibles.':'Aplicar capas finas y suavizar las transiciones.'],['Dar ritmo',energetic?'Introducir diagonales, repeticiones y superposiciones.':'Mantener espacios de calma y transiciones suaves.'],['Unificar la obra',free?'Tomar decisiones en grupo mientras se pinta.':'Revisar el boceto y respetar la estructura acordada.']];
+$('steps').innerHTML=st.map((x,n)=>`<div class="step"><span class="num">${n+1}</span><div><b>${x[0]}</b><p class="muted">${x[1]}</p></div></div>`).join('');
+$('essence').textContent=`Once miradas, una sola obra: ${land?'un paisaje':'un universo abstracto'} ${asym?'de composición asimétrica':'de equilibrio visual'}, lleno de ${energetic?'movimiento y energía':'calma y armonía'}.`;
+}
+$('start').onclick=()=>{idx=answers.findIndex(x=>x===null);if(idx<0)idx=0;show('game');render()};
+$('next').onclick=()=>{if(answers[idx]===null)return;if(idx<10){idx++;render()}else{show('review');review()}};
+$('prev').onclick=()=>{if(idx>0){idx--;render()}};
+$('toReview').onclick=()=>{show('review');review()};
+$('backGame').onclick=()=>{idx=10;show('game');render()};
+async function generateAI(){
+ const status=$('aiStatus'),img=$('aiArtwork'),panel=$('aiPanel');
+ panel.classList.remove('hidden');img.style.display='none';$('aiConcept').textContent='';
+ const api=window.ART11_API_URL;
+ if(!api){status.textContent='La parte visual de GPT aún no está configurada. La propuesta inicial del juego sigue disponible; configura config.js y vuelve a generar.';return;}
+ let accessCode=sessionStorage.getItem('art11_access_code');
+ if(!accessCode){accessCode=prompt('Introduce el código privado del taller para generar la inspiración:');if(!accessCode){status.textContent='Generación cancelada. Puedes seguir viendo el concepto inicial.';return;}sessionStorage.setItem('art11_access_code',accessCode);}
+ const payload={answers:Q.map((q,n)=>({category:q[0],question:q[1],choice:q[2][answers[n]][0],description:q[2][answers[n]][1]}))};
+ status.textContent='GPT está interpretando las once decisiones y creando una imagen original. Puede tardar un minuto…';
+ $('generate').disabled=true;
+ try{
+  const response=await fetch(api.replace(/\/$/,'')+'/generate',{method:'POST',headers:{'Content-Type':'application/json','X-Workshop-Code':accessCode},body:JSON.stringify(payload)});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'No se pudo generar la inspiración.');
+  const c=data.concept||{};
+  if(c.title)$('artTitle').textContent=c.title;
+  if(c.overview)$('intro').textContent=c.overview;
+  if(c.composition)$('composition').textContent=c.composition+(c.forms?' '+c.forms:'');
+  if(c.texture||c.energy)$('texture').textContent=[c.texture,c.energy].filter(Boolean).join(' ');
+  if(Array.isArray(c.steps)&&c.steps.length){$('steps').innerHTML=c.steps.map((s,n)=>`<div class="step"><span class="num">${n+1}</span><div><p>${String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}</p></div></div>`).join('');}
+  if(c.essence)$('essence').textContent=c.essence;
+  if(Array.isArray(c.palette)&&c.palette.length){$('palette').innerHTML=c.palette.map(p=>`<div><div class="swatch" style="background:${/^#[0-9a-fA-F]{6}$/.test(p.hex)?p.hex:'#ddd'}"></div><small>${String(p.name||'Color')}<br>${String(p.hex||'')}</small></div>`).join('');}
+  if(data.image_base64){img.src='data:'+(data.image_mime_type||'image/png')+';base64,'+data.image_base64;img.style.display='block';}
+  $('aiConcept').textContent=c.image_direction||'';
+  status.textContent='Inspiración creada a partir de las 11 respuestas.';
+ }catch(err){status.textContent='No se pudo completar la generación: '+err.message+'. Puedes conservar el concepto preliminar y volver a intentarlo.';sessionStorage.removeItem('art11_access_code');}
+ finally{$('generate').disabled=false;}
+}
+$('generate').onclick=()=>{if(answers.some(x=>x===null))return;makeResult();show('result');generateAI()};
+$('edit').onclick=()=>{show('review');review()};
+$('reset').onclick=()=>{if(confirm('¿Borrar las respuestas y empezar un nuevo grupo?')){answers=Array(11).fill(null);idx=0;save();show('home')}};
+if(answers.every(x=>x!==null))$('start').textContent='Revisar respuestas guardadas →';
+</script>
+</body></html>
