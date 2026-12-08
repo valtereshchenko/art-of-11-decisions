@@ -730,20 +730,31 @@
         );
       }
       function makeResult() {
-        let a = answers,
-          [
-            land,
-            organic,
-            vivid,
-            warm,
-            asym,
-            detail,
-            natural,
-            thick,
-            energetic,
-            high,
-            free,
-          ] = a;
+        const a = answers;
+        const [
+          worldChoice,
+          formChoice,
+          colorChoice,
+          temperatureChoice,
+          compositionChoice,
+          detailChoice,
+          inspirationChoice,
+          textureChoice,
+          energyChoice,
+          contrastChoice,
+          processChoice,
+        ] = a;
+        const land = worldChoice === 0;
+        const organic = formChoice === 0;
+        const vivid = colorChoice === 1;
+        const warm = temperatureChoice === 0;
+        const asym = compositionChoice === 1;
+        const detail = detailChoice === 1;
+        const natural = inspirationChoice === 0;
+        const thick = textureChoice === 1;
+        const energetic = energyChoice === 1;
+        const high = contrastChoice === 1;
+        const free = processChoice === 1;
         let colors = warm
           ? vivid
             ? [
