@@ -5,7 +5,7 @@ Spanish interactive painting workshop game for one shared tablet or laptop.
 ## Architecture
 - GitHub Pages publishes `index.html` and `config.js`.
 - Cloudflare Worker exposes the protected `/generate` API.
-- The Worker uses OpenAI Responses API for a structured art concept based on all 11 exact choices, then GPT Image for an original reference image.
+- The Worker uses the Responses API with GPT-6.2 Astra for a structured art concept based on all 11 exact choices, then GPT Image 2.6 Flare for an original reference image.
 - API keys and workshop code are Cloudflare Worker secrets, never browser code.
 
 ## GitHub Pages
@@ -34,3 +34,9 @@ Spanish interactive painting workshop game for one shared tablet or laptop.
 - Workshop code is a basic shared-device gate, not individual account authentication.
 - Answers are stored in local storage on the shared device; use **Empezar un nuevo grupo** to clear them.
 - If image generation fails, the text concept remains available and an error is shown.
+
+
+## Important deployment status
+- The repository is private. GitHub Pages is available for private repositories on GitHub Pro, Team, and Enterprise; GitHub Free requires a public repository. Publishing a Pages site makes the site itself public unless using eligible Enterprise private publishing.
+- After the workflow is committed, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. The GitHub connector can commit the workflow but does not expose the Pages settings write operation.
+- Configure and deploy the Cloudflare Worker separately. The repository has no OpenAI API key or workshop secret; do not put those values in GitHub files.
