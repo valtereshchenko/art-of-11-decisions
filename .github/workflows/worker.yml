@@ -1,0 +1,51 @@
+name: Deploy Art of 11 Decisions API Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "worker/**"
+      - "wrangler.toml"
+      - ".github/workflows/worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: art11-worker
+  cancel-in-progress: true
+
+jobs:
+  deploy-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Wrangler
+        run: npm install --global wrangler@4
+      - name: Configure OpenAI API secret
+        env:
+          OPENAI_API_KEY: ${{ secrets.ART11_OPENAI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$OPENAI_API_KEY" || (echo "Missing ART11_OPENAI_API_KEY GitHub secret" && exit 1)
+          printf '%s' "$OPENAI_API_KEY" | wrangler secret put OPENAI_API_KEY
+      - name: Configure workshop access code
+        env:
+          WORKSHOP_CODE: ${{ secrets.ART11_WORKSHOP_CODE }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$WORKSHOP_CODE" || (echo "Missing ART11_WORKSHOP_CODE GitHub secret" && exit 1)
+          printf '%s' "$WORKSHOP_CODE" | wrangler secret put WORKSHOP_CODE
+      - name: Deploy Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler deploy
