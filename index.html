@@ -132,7 +132,7 @@ async function generateAI(){
  const status=$('aiStatus'),img=$('aiArtwork'),panel=$('aiPanel');
  panel.classList.remove('hidden');img.style.display='none';$('aiConcept').textContent='';
  const api=window.ART11_API_URL;
- if(!api){status.textContent='La parte visual de GPT aún no está configurada. La propuesta inicial del juego sigue disponible; configura config.js y vuelve a generar.';return;}
+ if(!api || /YOUR-WORKER|YOUR-SUBDOMAIN/.test(api)){status.textContent='La parte visual de GPT aún no está configurada. La propuesta inicial del juego sigue disponible; configura config.js y vuelve a generar.';return;}
  let accessCode=sessionStorage.getItem('art11_access_code');
  if(!accessCode){accessCode=prompt('Introduce el código privado del taller para generar la inspiración:');if(!accessCode){status.textContent='Generación cancelada. Puedes seguir viendo el concepto inicial.';return;}sessionStorage.setItem('art11_access_code',accessCode);}
  const payload={answers:Q.map((q,n)=>({category:q[0],question:q[1],choice:q[2][answers[n]][0],description:q[2][answers[n]][1]}))};
@@ -140,7 +140,7 @@ async function generateAI(){
  $('generate').disabled=true;
  try{
   const response=await fetch(api.replace(/\/$/,'')+'/generate',{method:'POST',headers:{'Content-Type':'application/json','X-Workshop-Code':accessCode},body:JSON.stringify(payload)});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||'No se pudo generar la inspiración.');
+  const data=await response.json();if(!response.ok && !data.concept)throw new Error(data.error||'No se pudo generar la inspiración.');
   const c=data.concept||{};
   if(c.title)$('artTitle').textContent=c.title;
   if(c.overview)$('intro').textContent=c.overview;
@@ -151,13 +151,13 @@ async function generateAI(){
   if(Array.isArray(c.palette)&&c.palette.length){$('palette').innerHTML=c.palette.map(p=>`<div><div class="swatch" style="background:${/^#[0-9a-fA-F]{6}$/.test(p.hex)?p.hex:'#ddd'}"></div><small>${String(p.name||'Color')}<br>${String(p.hex||'')}</small></div>`).join('');}
   if(data.image_base64){img.src='data:'+(data.image_mime_type||'image/png')+';base64,'+data.image_base64;img.style.display='block';}
   $('aiConcept').textContent=c.image_direction||'';
-  status.textContent='Inspiración creada a partir de las 11 respuestas.';
+  status.textContent=data.error ? ('El concepto de texto está listo, pero no se pudo generar la imagen: '+data.error) : 'Inspiración creada a partir de las 11 respuestas.';
  }catch(err){status.textContent='No se pudo completar la generación: '+err.message+'. Puedes conservar el concepto preliminar y volver a intentarlo.';sessionStorage.removeItem('art11_access_code');}
  finally{$('generate').disabled=false;}
 }
 $('generate').onclick=()=>{if(answers.some(x=>x===null))return;makeResult();show('result');generateAI()};
 $('edit').onclick=()=>{show('review');review()};
-$('reset').onclick=()=>{if(confirm('¿Borrar las respuestas y empezar un nuevo grupo?')){answers=Array(11).fill(null);idx=0;save();show('home')}};
+$('reset').onclick=()=>{if(confirm('¿Borrar las respuestas y empezar un nuevo grupo?')){answers=Array(11).fill(null);idx=0;sessionStorage.removeItem('art11_access_code');save();show('home')}};
 if(answers.every(x=>x!==null))$('start').textContent='Revisar respuestas guardadas →';
 </script>
 </body></html>
