@@ -47,9 +47,11 @@ export default {
 1. RESPETA LAS DECISIONES
 Analiza las 11 respuestas como un conjunto. Cada decisión debe influir de forma visible en la composición final. No ignores ni inviertas ninguna elección. Si hay preferencias aparentemente contradictorias, resuélvelas con una solución artística que conserve ambas.
 
-2. AMPLITUD DE INSPIRACIÓN ARTÍSTICA
-Inspírate en una amplia variedad de movimientos, tradiciones y lenguajes visuales: Impresionismo, Postimpresionismo, Fauvismo, Expresionismo, Expresionismo abstracto, Cubismo, Surrealismo, Orfismo, Bauhaus, abstracción geométrica, arte naíf, arte popular, ilustración botánica, pintura de campos de color y abstracción contemporánea.
-Selecciona 2 o 3 influencias compatibles para cada pintura y varía las combinaciones entre talleres. No recurras siempre al mismo estilo abstracto contemporáneo genérico. Usa las influencias como referencias creativas, sin copiar obras existentes ni imitar exactamente a un artista. Explica qué aporta cada influencia a la composición.
+2. DIRECCIÓN ESTÉTICA PRINCIPAL: IMPRESIONISMO Y MONET
+La referencia visual principal debe gravitar claramente hacia la pintura impresionista de Claude Monet, especialmente sus jardines, estanques de nenúfares, reflejos acuáticos y paisajes. Toma como referencia el lenguaje pictórico de sus grandes pinturas de nenúfares: sensación envolvente, naturaleza exuberante, profundidad atmosférica, reflejos, luz cambiante, formas orgánicas y pincelada visible. No reproduzcas una obra concreta ni conviertas todas las propuestas en copias literales de un estanque de nenúfares.
+Aunque las decisiones pidan una composición abstracta, traduce la abstracción a un lenguaje orgánico y pictórico inspirado en la naturaleza: ritmos de agua, flores, hojas, ramas, reflejos, vegetación, movimiento y capas atmosféricas. La abstracción debe sentirse como una pintura libre hecha a mano, no como un diseño geométrico, un patrón ornamental, un mandala, una ilustración vectorial o un póster.
+Da prioridad a una composición natural, inmersiva y rica en pinceladas, con bordes parcialmente suaves y formas que se funden o se superponen. Evita la simetría radial rígida, los motivos repetidos idénticos y las formas excesivamente perfectas. Si el grupo elige equilibrio o simetría, consíguelo mediante masas de color y pesos visuales equilibrados, no mediante duplicaciones mecánicas.
+Puedes combinar el impresionismo con 1 o 2 influencias compatibles —por ejemplo, Postimpresionismo, Fauvismo o Expresionismo—, pero deben enriquecer esta dirección principal y nunca desplazarla. Varía los motivos y la composición según las 11 respuestas. No copies obras existentes ni imites exactamente una pintura concreta. Explica qué aporta cada influencia.
 
 3. MEDIO: EXCLUSIVAMENTE PINTURA ACRÍLICA
 La obra debe parecer una pintura auténtica realizada únicamente con pintura acrílica sobre lienzo. Utiliza técnicas posibles con acrílicos: pinceladas expresivas, veladuras acrílicas, pincel seco, scumbling, bloques opacos de color, marcas de espátula, empastes acrílicos y texturas de pincel visibles cuando sean apropiadas.
@@ -75,7 +77,7 @@ Escribe en español y proporciona:
 - Una dirección visual final para generar la imagen.
 
 El campo image_prompt debe ser una instrucción detallada para generar una única referencia de pintura acrílica completa y atractiva. Especifica un lienzo horizontal 3:2 que represente las dimensiones físicas de 150 × 100 cm. Muestra toda la composición, sin bordes recortados, tipografía, letras, maquetas, marcos ni una habitación alrededor.
-La imagen debe ser una referencia inspiradora y realista que el grupo pueda recrear utilizando exclusivamente pintura acrílica sobre su gran lienzo. Debe respetar fielmente las 11 decisiones, mostrar claramente las influencias artísticas elegidas y tener una composición legible a gran escala.`;;
+La imagen debe ser una referencia inspiradora y realista que el grupo pueda recrear utilizando exclusivamente pintura acrílica sobre su gran lienzo. Debe respetar fielmente las 11 decisiones, pero la estética visual debe seguir claramente la dirección impresionista de Monet: naturaleza, agua, nenúfares o vegetación cuando encajen con las respuestas, reflejos, atmósfera, capas de color y pinceladas expresivas visibles. Incluso con colores fríos, intensos y muy saturados, debe conservar una sensibilidad impresionista, pictórica y natural. Evita absolutamente el aspecto de arte geométrico plano, vectorial, ornamental, folk, mandala, póster, render 3D o ilustración digital limpia. La obra debe llenar el encuadre como una pintura real vista de frente: sin pared, habitación, caballete, marco, passepartout ni mockup.`;;
     let gptRes;
     try {
       gptRes = await fetch("https://api.openai.com/v1/responses", {
@@ -93,12 +95,15 @@ La imagen debe ser una referencia inspiradora y realista que el grupo pueda recr
     let concept;
     try { concept = JSON.parse(raw); } catch { return json({ error: "La respuesta de GPT no tenía el formato esperado." }, 502, origin); }
 
+    const enforcedImagePrompt = `${concept.image_prompt}
+
+DIRECCIÓN VISUAL OBLIGATORIA: crea una pintura impresionista acrílica inspirada en los jardines y estanques de Claude Monet, especialmente en sus grandes composiciones de nenúfares y reflejos. Debe sentirse como una pintura física hecha a mano: pinceladas visibles, capas de color, luz y atmósfera, agua y vegetación orgánicas cuando encajen con las 11 decisiones. Mantén los colores elegidos por el grupo, incluso si son fríos, intensos o muy saturados. No conviertas la obra en un patrón decorativo, mandala, diseño geométrico, ilustración vectorial ni póster. No copies ninguna obra concreta de Monet. Muestra únicamente la pintura completa, frontal y a sangre, en formato horizontal 3:2; sin marco, pared, habitación, caballete, texto ni mockup. Debe parecer acrílico sobre un lienzo real de 150 × 100 cm y ser realizable por 11 participantes.`;
     let imageRes;
     try {
       imageRes = await fetch("https://api.openai.com/v1/images/generations", {
         method: "POST",
         headers: { "Authorization": `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: env.IMAGE_MODEL || "gpt-image-2.6-flare", prompt: concept.image_prompt, size: "1536x1024", quality: "medium", output_format: "jpeg", output_compression: 82 })
+        body: JSON.stringify({ model: env.IMAGE_MODEL || "gpt-image-2.6-flare", prompt: enforcedImagePrompt, size: "1536x1024", quality: "medium", output_format: "jpeg", output_compression: 82 })
       });
     } catch (error) {
       return json({ concept, error: "El concepto se creó, pero falló la conexión de imagen: " + error.message }, 200, origin);
