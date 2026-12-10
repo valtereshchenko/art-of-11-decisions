@@ -113,9 +113,26 @@ La imagen debe representar de forma reconocible el tema indicado por la decisió
     ];
     const variationIndex = Math.floor(Math.random() * architecturalVariations.length);
     const selectedArchitecturalVariation = architecturalVariations[variationIndex];
+    const compositionVariations = [
+      "Composición panorámica y abierta, con el foco visual desplazado hacia un tercio del lienzo y amplio espacio respirable.",
+      "Punto de vista ligeramente elevado, con planos superpuestos que crean profundidad sin una perspectiva rígida.",
+      "Encuadre más cercano e inmersivo, con un elemento principal grande en primer plano y detalles secundarios que conducen la mirada.",
+      "Composición diagonal y asimétrica, con movimiento visual de una esquina a la opuesta.",
+      "Composición en capas claras de primer plano, plano medio y fondo, con siluetas variadas y profundidad atmosférica.",
+      "Ritmo visual horizontal de formas de distintos tamaños, equilibrado por un único foco de atención desplazado del centro.",
+      "Composición amplia con un gran espacio negativo y varios elementos agrupados de forma irregular.",
+      "Punto de vista desde una esquina, con solapamientos y cambios de escala que aportan dinamismo."
+    ];
+    const compositionVariation = compositionVariations[Math.floor(Math.random() * compositionVariations.length)];
+    const inspirationText = `${answers[6]?.choice || ""} ${answers[6]?.description || ""}`.toLowerCase();
+    const isArchitecture = /arquitectur|architecture|edific|casas|buildings|houses/.test(inspirationText);
+    const subjectVariation = isArchitecture
+      ? `Para esta generación, explora esta posibilidad arquitectónica: ${selectedArchitecturalVariation} Adáptala a las 11 decisiones y no la conviertas en una plantilla rígida.`
+      : "No introduzcas arquitectura ni motivos ajenos al tema solo para variar la imagen; cambia el encuadre y la organización visual manteniendo el tema elegido.";
     const enforcedImagePrompt = `${concept.image_prompt}
 
-DIRECCIÓN Y VARIABILIDAD VISUAL: la inspiración elegida por el grupo determina el tema visible y el lenguaje artístico. No fuerces Monet, nenúfares, agua ni jardines cuando la inspiración sea arquitectura u otro tema. Para esta generación, utiliza esta variación compositiva como punto de partida: ${selectedArchitecturalVariation} No la conviertas en una plantilla rígida: adapta el lugar y los detalles a las 11 decisiones.
+DIRECCIÓN Y VARIABILIDAD VISUAL: la inspiración elegida por el grupo determina el tema visible y el lenguaje artístico. No fuerces Monet, nenúfares, agua ni jardines cuando la inspiración sea arquitectura u otro tema. ${subjectVariation}
+VARIACIÓN COMPOSITIVA PARA ESTA GENERACIÓN: ${compositionVariation}
 Si la inspiración es arquitectura y las formas son geométricas, crea arquitectura reconocible con volúmenes definidos, perspectivas claras y planos de color. Evita repetir la fórmula de una puerta arqueada centrada, escaleras descendentes, un gran muro naranja y una montaña triangular al fondo. No uses siempre la misma vista, el mismo punto de fuga, el mismo número de edificios ni la misma distribución de cielo y suelo. Cambia deliberadamente el encuadre, el punto de vista, las alturas, las siluetas, el elemento focal y el equilibrio entre espacios llenos y vacíos. Las imágenes de una misma categoría deben poder parecer pinturas de escenas diferentes, no variaciones menores de una misma plantilla.
 Si la inspiración es naturaleza, jardín o agua, entonces sí puedes usar una sensibilidad impresionista cercana a Monet; también en ese caso varía el motivo, el encuadre y la composición en cada generación. En todos los casos, conserva el tema escogido, las 11 decisiones, los colores y la temperatura elegidos, la pintura acrílica visible y la composición horizontal 3:2 para un lienzo de 150 × 100 cm. Imagen frontal de la pintura completa, sin marco, pared, habitación, caballete, texto ni mockup; no debe parecer un render 3D, un póster ni una ilustración vectorial.`;
     let imageRes;
