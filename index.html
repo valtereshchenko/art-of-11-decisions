@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f0e7" />
-    <title>El juego de las 11 decisiones</title>
+    <title>El juego de las 8 decisiones</title>
     <style>
       :root {
         --paper: #f7f0e7;
@@ -246,9 +246,9 @@
       <div class="shell">
         <section id="home">
           <div class="eyebrow">Una experiencia creativa colectiva</div>
-          <h1>El juego de<br /><i>las 11 decisiones</i></h1>
+          <h1>El juego de<br /><i>las 8 decisiones</i></h1>
           <p class="muted">
-            Once personas. Once elecciones. Una única obra de arte.
+            Ocho personas. Ocho elecciones. Una única obra de arte.
           </p>
           <p>
             Cada participante elige una imagen. Entre todas decidiréis cómo será
@@ -273,7 +273,7 @@
                 Participante 1
               </div>
             </div>
-            <div id="counter">01 / 11</div>
+            <div id="counter">01 / 08</div>
           </div>
           <div class="progress"><div id="bar"></div></div>
           <div class="eyebrow" id="category"></div>
@@ -314,7 +314,7 @@
             </p>
             <img
               id="aiArtwork"
-              alt="Inspiración pictórica creada a partir de las once decisiones"
+              alt="Inspiración pictórica creada a partir de las ocho decisiones"
               style="
                 display: none;
                 width: 100%;
@@ -329,7 +329,7 @@
             ></div>
           </div>
           <div class="panel">
-            <div class="eyebrow">Las 11 decisiones del grupo</div>
+            <div class="eyebrow">Las 8 decisiones del grupo</div>
             <div id="answers"></div>
           </div>
           <div class="panel">
@@ -368,7 +368,7 @@
           </p>
         </section>
       </div>
-      <footer>THE ART OF 11 DECISIONS · UNA OBRA COLECTIVA</footer>
+      <footer>THE ART OF 8 DECISIONS · UNA OBRA COLECTIVA</footer>
     </main>
     <script>
       const Q = [
@@ -401,27 +401,24 @@
           ],
         ],
         [
-          "El color",
-          "¿Qué intensidad de color queremos?",
-          [
-            ["Suave y delicada", "Tonos pastel, empolvados y luminosos."],
-            [
-              "Intensa y expresiva",
-              "Colores saturados, vibrantes y llenos de presencia.",
-            ],
-          ],
-        ],
-        [
-          "La temperatura",
-          "¿Qué temperatura de color nos inspira?",
+          "La paleta de color",
+          "¿Qué combinación de color nos inspira?",
           [
             [
-              "Cálida",
-              "Terracota, naranja quemado, ocre, caramelo, rosa cálido y crema.",
+              "Suave y cálida",
+              "Tonos pastel y luminosos: rosa empolvado, melocotón, ocre claro, terracota suave y crema.",
             ],
             [
-              "Fría",
-              "Azul empolvado, azul profundo, lavanda, verde salvia, gris frío y blanco.",
+              "Intensa y cálida",
+              "Colores saturados y vibrantes: naranja, coral, rojo, amarillo dorado y terracota.",
+            ],
+            [
+              "Suave y fría",
+              "Tonos delicados y frescos: azul nube, lavanda, verde salvia, gris perla y blanco.",
+            ],
+            [
+              "Intensa y fría",
+              "Colores profundos y vivos: azul cobalto, turquesa, violeta, fucsia y verde esmeralda.",
             ],
           ],
         ],
@@ -495,45 +492,17 @@
             ],
           ],
         ],
-        [
-          "El contraste",
-          "¿Qué nivel de contraste preferimos?",
-          [
-            [
-              "Ligero y luminoso",
-              "Tonos cercanos, transiciones suaves y diferencias delicadas entre luces y sombras.",
-            ],
-            [
-              "Marcado y profundo",
-              "Grandes diferencias entre zonas claras y oscuras, acentos fuertes y contornos definidos.",
-            ],
-          ],
-        ],
-        [
-          "La libertad",
-          "¿Cómo queremos abordar el lienzo?",
-          [
-            [
-              "Con un plan claro",
-              "Boceto previo, zonas definidas, composición acordada y orden de trabajo.",
-            ],
-            [
-              "De forma libre y espontánea",
-              "Sin boceto rígido: gestos, manchas, decisiones intuitivas y capas que evolucionan durante el proceso.",
-            ],
-          ],
-        ],
       ];
-      let answers = Array(11).fill(null),
+      let answers = Array(8).fill(null),
         idx = 0;
       try {
-        let stored = JSON.parse(localStorage.getItem("art11-deploy-v1"));
-        if (Array.isArray(stored) && stored.length === 11) answers = stored;
+        let stored = JSON.parse(localStorage.getItem("art8-deploy-v1"));
+        if (Array.isArray(stored) && stored.length === 8) answers = stored;
       } catch (e) {}
       const $ = (id) => document.getElementById(id);
       function save() {
         try {
-          localStorage.setItem("art11-deploy-v1", JSON.stringify(answers));
+          localStorage.setItem("art8-deploy-v1", JSON.stringify(answers));
         } catch (e) {}
       }
       function show(id) {
@@ -661,15 +630,12 @@
         const scenes = [
           [landscape, abstractArt],
           [botanical, geometry],
-          [palette(C1), palette(C2)],
-          [palette(W), palette(F)],
+          [palette(W), palette(C2), palette(F), palette(["#355F9B", "#138B91", "#74418D", "#D63C83", "#52834E", "#233B56"])],
           [botanical, abstractArt],
           [minimal, many],
           [nature, architecture],
           [softTexture, impasto],
           [calm, lively],
-          [low, high],
-          [planned, spontaneous],
         ];
         return scenes[n]?.[j] || abstractArt;
       }
@@ -677,8 +643,8 @@
         const q = Q[idx],
           a = answers[idx];
         $("participant").textContent = "Participante " + (idx + 1);
-        $("counter").textContent = String(idx + 1).padStart(2, "0") + " / 11";
-        $("bar").style.width = ((idx + (a !== null ? 1 : 0)) / 11) * 100 + "%";
+        $("counter").textContent = String(idx + 1).padStart(2, "0") + " / 08";
+        $("bar").style.width = ((idx + (a !== null ? 1 : 0)) / 8) * 100 + "%";
         $("category").textContent = q[0];
         $("question").textContent = q[1];
         $("options").innerHTML = q[2]
@@ -698,7 +664,7 @@
         $("prev").disabled = idx === 0;
         $("next").disabled = a === null;
         $("next").textContent =
-          idx === 10 ? "Revisar decisiones →" : "Siguiente →";
+          idx === 7 ? "Revisar decisiones →" : "Siguiente →";
       }
       function review() {
         $("generate").disabled = answers.some((a) => a === null);
@@ -720,27 +686,23 @@
         const [
           worldChoice,
           formChoice,
-          colorChoice,
-          temperatureChoice,
+          paletteChoice,
           compositionChoice,
           detailChoice,
           inspirationChoice,
           textureChoice,
           energyChoice,
-          contrastChoice,
-          processChoice,
         ] = a;
         const land = worldChoice === 0;
         const organic = formChoice === 0;
-        const vivid = colorChoice === 1;
-        const warm = temperatureChoice === 0;
+        const vivid = paletteChoice === 1 || paletteChoice === 3;
+        const warm = paletteChoice === 0 || paletteChoice === 1;
         const asym = compositionChoice === 1;
         const detail = detailChoice === 1;
         const natural = inspirationChoice === 0;
         const thick = textureChoice === 1;
         const energetic = energyChoice === 1;
-        const high = contrastChoice === 1;
-        const free = processChoice === 1;
+        
         let colors = warm
           ? vivid
             ? [
@@ -784,7 +746,7 @@
             ? "Universo abstracto dinámico"
             : "Composición abstracta equilibrada";
         $("intro").textContent =
-          "Una propuesta visual nacida de las once elecciones: " +
+          "Una propuesta visual nacida de las ocho elecciones: " +
           (warm ? "una atmósfera cálida" : "una atmósfera fría") +
           ", " +
           (vivid ? "colores expresivos" : "tonos delicados") +
@@ -832,7 +794,7 @@
           )
           .join("");
         $("paletteNote").textContent =
-          `Temperatura ${warm ? "cálida" : "fría"} · Intensidad ${vivid ? "intensa" : "suave"} · Contraste ${high ? "marcado" : "ligero"}.`;
+          `Temperatura ${warm ? "cálida" : "fría"} · Intensidad ${vivid ? "intensa" : "suave"}.`;
         $("composition").textContent =
           (land
             ? "Paisaje con cielo, montañas y horizonte."
@@ -855,10 +817,7 @@
             : "Capas finas y transiciones suaves.") +
           (energetic
             ? " Ritmo activo, diagonales, movimiento y repeticiones."
-            : " Energía serena, pausas visuales y formas tranquilas.") +
-          (free
-            ? " Proceso espontáneo que evoluciona mientras se pinta."
-            : " Boceto y plan de composición definidos.");
+            : " Energía serena, pausas visuales y formas tranquilas.");
         let st = [
           [
             "Preparar el fondo",
@@ -894,12 +853,6 @@
               ? "Introducir diagonales, repeticiones y superposiciones."
               : "Mantener espacios de calma y transiciones suaves.",
           ],
-          [
-            "Unificar la obra",
-            free
-              ? "Tomar decisiones en grupo mientras se pinta."
-              : "Revisar el boceto y respetar la estructura acordada.",
-          ],
         ];
         $("steps").innerHTML = st
           .map(
@@ -908,7 +861,7 @@
           )
           .join("");
         $("essence").textContent =
-          `Once miradas, una sola obra: ${land ? "un paisaje" : "un universo abstracto"} ${asym ? "de composición asimétrica" : "de equilibrio visual"}, lleno de ${energetic ? "movimiento y energía" : "calma y armonía"}.`;
+          `Ocho miradas, una sola obra: ${land ? "un paisaje" : "un universo abstracto"} ${asym ? "de composición asimétrica" : "de equilibrio visual"}, lleno de ${energetic ? "movimiento y energía" : "calma y armonía"}.`;
       }
       $("start").onclick = () => {
         idx = answers.findIndex((x) => x === null);
@@ -918,7 +871,7 @@
       };
       $("next").onclick = () => {
         if (answers[idx] === null) return;
-        if (idx < 10) {
+        if (idx < 7) {
           idx++;
           render();
         } else {
@@ -937,7 +890,7 @@
         review();
       };
       $("backGame").onclick = () => {
-        idx = 10;
+        idx = 7;
         show("game");
         render();
       };
@@ -975,7 +928,7 @@
           })),
         };
         status.textContent =
-          "GPT está interpretando las once decisiones y creando una imagen original. Puede tardar un minuto…";
+          "GPT está interpretando las ocho decisiones y creando una imagen original. Puede tardar un minuto…";
         $("generate").disabled = true;
         try {
           const response = await fetch(api.replace(/\/$/, "") + "/generate", {
@@ -1028,7 +981,7 @@
           status.textContent = data.error
             ? "El concepto de texto está listo, pero no se pudo generar la imagen: " +
               data.error
-            : "Inspiración creada a partir de las 11 respuestas.";
+            : "Inspiración creada a partir de las 8 respuestas.";
         } catch (err) {
           status.textContent =
             "No se pudo completar la generación: " +
@@ -1051,7 +1004,7 @@
       };
       $("reset").onclick = () => {
         if (confirm("¿Borrar las respuestas y empezar un nuevo grupo?")) {
-          answers = Array(11).fill(null);
+          answers = Array(8).fill(null);
           idx = 0;
           sessionStorage.removeItem("art11_access_code");
           save();
