@@ -290,7 +290,7 @@
         </section>
         <section id="review" class="hidden">
           <div class="eyebrow">Revisión del grupo</div>
-          <h2>Once decisiones,<br /><i>una visión.</i></h2>
+          <h2>Ocho decisiones,<br /><i>una visión.</i></h2>
           <p class="muted">
             Revisad las respuestas y editad cualquier elección antes de crear la
             inspiración.
@@ -650,7 +650,7 @@
         $("options").innerHTML = q[2]
           .map(
             (o, j) =>
-              `<button class="choice ${a === j ? "selected" : ""}" data-choice="${j}">${visual(idx, j)}<div class="copy"><div class="choice-title"><span>${o[0]}</span><span class="letter">${a === j ? "✓" : j ? "B" : "A"}</span></div><p class="muted">${o[1]}</p></div></button>`,
+              `<button class="choice ${a === j ? "selected" : ""}" data-choice="${j}">${visual(idx, j)}<div class="copy"><div class="choice-title"><span>${o[0]}</span><span class="letter">${a === j ? "✓" : String.fromCharCode(65 + j)}</span></div><p class="muted">${o[1]}</p></div></button>`,
           )
           .join("");
         document.querySelectorAll("[data-choice]").forEach(
